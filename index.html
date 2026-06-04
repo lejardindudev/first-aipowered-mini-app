@@ -211,6 +211,37 @@
       if (copyBtn.textContent !== t.copied) copyBtn.textContent = t.copy;
     }
 
+    function setState(state, message = '') {
+      const resultEl  = document.getElementById('result');
+      const allBtns   = document.querySelectorAll('.buttons button');
+      const copyBtn   = document.getElementById('btn-copy');
+
+      if (state === 'loading') {
+        allBtns.forEach(b => { b.disabled = true; });
+        resultEl.className   = 'result visible';
+        resultEl.innerHTML   = `<span class="spinner"></span>${i18n[lang].loading}`;
+
+      } else if (state === 'success') {
+        allBtns.forEach(b => { b.disabled = false; });
+        copyBtn.disabled     = false;
+        resultEl.className   = 'result visible';
+        resultEl.textContent = message;
+        resultText           = message;
+
+      } else if (state === 'error') {
+        allBtns.forEach(b => { b.disabled = false; });
+        copyBtn.disabled     = true;
+        resultEl.className   = 'result visible error';
+        resultEl.textContent = message;
+
+      } else { // idle
+        allBtns.forEach(b => { b.disabled = false; });
+        copyBtn.disabled     = true;
+        resultEl.className   = 'result';
+        resultText           = '';
+      }
+    }
+
     setLang('fr');
   </script>
 </body>
