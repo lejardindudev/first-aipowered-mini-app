@@ -10,6 +10,7 @@ const i18n = {
     apiError:        'Une erreur est survenue, réessaie.',
     translationError:'Erreur de traduction, réessaie.',
     quotaError:      "Quota de traduction épuisé pour aujourd'hui. Réessaie demain.",
+    queryLimitError: 'Texte trop long. Maximum 500 caractères pour la traduction.',
     loading:         'Chargement...',
     claudePrompt:    'Résume ce texte en français de façon concise :\n\n',
     langpair:        'fr|en',
@@ -25,6 +26,7 @@ const i18n = {
     apiError:        'An error occurred, please try again.',
     translationError:'Translation error, please try again.',
     quotaError:      'Daily translation quota reached. Try again tomorrow.',
+    queryLimitError: 'Text too long. Maximum 500 characters for translation.',
     loading:         'Loading...',
     claudePrompt:    'Summarize this text concisely:\n\n',
     langpair:        'en|fr',
@@ -107,7 +109,7 @@ async function summarize() {
   }
 }
 
-async function translate() {
+async function translateText() {
   const text = document.getElementById('input').value.trim();
   if (!text) { setState('error', i18n[lang].emptyError); return; }
 
@@ -120,21 +122,27 @@ async function translate() {
 
     const translated = data.responseData?.translatedText ?? '';
 
+    if (translated.toUpperCase().includes('QUERY LENGTH LIMIT EXCEEDED')) {
+      setState('error', i18n[lang].queryLimitError);
+      return;
+    }
+
     if (
-      data.responseStatus === 429 ||
+      Number(data.responseStatus) === 429 ||
       translated.toUpperCase().includes('YOU USED ALL AVAILABLE FREE TRANSLATIONS')
     ) {
       setState('error', i18n[lang].quotaError);
       return;
     }
 
-    if (data.responseStatus !== 200) {
+    if (Number(data.responseStatus) !== 200) {
       setState('error', i18n[lang].translationError);
       return;
     }
 
     setState('success', translated);
-  } catch {
+  } catch (err) {
+    console.error('[translate] caught error:', err);
     setState('error', i18n[lang].translationError);
   }
 }
