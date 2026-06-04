@@ -242,6 +242,35 @@
       }
     }
 
+    async function summarize() {
+      const text = document.getElementById('input').value.trim();
+      if (!text) { setState('error', i18n[lang].emptyError); return; }
+
+      setState('loading');
+      try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'x-api-key':                              API_KEY,
+            'anthropic-version':                      '2023-06-01',
+            'content-type':                           'application/json',
+            'anthropic-dangerous-direct-browser-access': 'true',
+          },
+          body: JSON.stringify({
+            model:      'claude-haiku-4-5-20251001',
+            max_tokens: 1024,
+            messages:   [{ role: 'user', content: i18n[lang].claudePrompt + text }],
+          }),
+        });
+
+        if (!res.ok) throw new Error(res.status);
+        const data = await res.json();
+        setState('success', data.content[0].text);
+      } catch {
+        setState('error', i18n[lang].apiError);
+      }
+    }
+
     setLang('fr');
   </script>
 </body>
