@@ -303,6 +303,21 @@
       }
     }
 
+    function copyResult() {
+      if (!resultText) return;
+
+      navigator.clipboard.writeText(resultText).then(() => {
+        const copyBtn = document.getElementById('btn-copy');
+        copyBtn.textContent = i18n[lang].copied;
+        setTimeout(() => { copyBtn.textContent = i18n[lang].copy; }, 1500);
+      });
+    }
+
+    // Hide Copy button if Clipboard API is unavailable (e.g plain HTTP context)
+    if (!navigator.clipboard) {
+      document.getElementById('btn-copy').style.display = 'none';
+    }
+
     setLang('fr');
   </script>
 </body>
