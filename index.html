@@ -158,7 +158,60 @@
   </div>
 
   <script>
-    // JS will be added in later tasks
+    const API_KEY = 'YOUR_CLAUDE_API_KEY';
+
+    const i18n = {
+      fr: {
+        title:           'Résumeur de texte',
+        placeholder:     'Collez votre texte ici...',
+        summarize:       'Résumer',
+        copy:            'Copier',
+        copied:          'Copié !',
+        translateTo:     '→ EN',
+        emptyError:      'Veuillez entrer du texte.',
+        apiError:        'Une erreur est survenue, réessaie.',
+        translationError:'Erreur de traduction, réessaie.',
+        quotaError:      "Quota de traduction épuisé pour aujourd'hui. Réessaie demain.",
+        loading:         'Chargement...',
+        claudePrompt:    'Résume ce texte en français de façon concise :\n\n',
+        langpair:        'fr|en',
+      },
+      en: {
+        title:           'Text Summarizer',
+        placeholder:     'Paste your text here...',
+        summarize:       'Summarize',
+        copy:            'Copy',
+        copied:          'Copied!',
+        translateTo:     '→ FR',
+        emptyError:      'Please enter some text.',
+        apiError:        'An error occurred, please try again.',
+        translationError:'Translation error, please try again.',
+        quotaError:      'Daily translation quota reached. Try again tomorrow.',
+        loading:         'Loading...',
+        claudePrompt:    'Summarize this text concisely:\n\n',
+        langpair:        'en|fr',
+      },
+    };
+
+    let lang = 'fr';
+    let resultText = '';
+
+    function setLang(newLang) {
+      lang = newLang;
+      const t = i18n[lang];
+      document.getElementById('title').textContent         = t.title;
+      document.getElementById('input').placeholder         = t.placeholder;
+      document.getElementById('btn-summarize').textContent = t.summarize;
+      document.getElementById('btn-translate').textContent = t.translateTo;
+      document.getElementById('btn-fr').classList.toggle('active', lang === 'fr');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.documentElement.lang = lang;
+
+      const copyBtn = document.getElementById('btn-copy');
+      if (copyBtn.textContent !== t.copied) copyBtn.textContent = t.copy;
+    }
+
+    setLang('fr');
   </script>
 </body>
 </html>
