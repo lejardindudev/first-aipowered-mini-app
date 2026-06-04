@@ -271,6 +271,38 @@
       }
     }
 
+    async function translate() {
+      const text = document.getElementById('input').value.trim();
+      if (!text) { setState('error', i18n[lang].emptyError); return; }
+
+      setState('loading');
+      try {
+        const langpair = i18n[lang].langpair;
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${langpair}`;
+        const res  = await fetch(url);
+        const data = await res.json();
+
+        const translated = data.responseData?.translatedText ?? '';
+
+        if (
+          data.responseStatus === 429 ||
+          translated.toUpperCase().includes('YOU USED ALL AVAILABLE FREE TRANSLATIONS')
+        ) {
+          setState('error', i18n[lang].quotaError);
+          return;
+        }
+
+        if (data.responseStatus !== 200) {
+          setState('error', i18n[lang].translationError);
+          return;
+        }
+
+        setState('success', translated);
+      } catch {
+        setState('error', i18n[lang].translationError);
+      }
+    }
+
     setLang('fr');
   </script>
 </body>
