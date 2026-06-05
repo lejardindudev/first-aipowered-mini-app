@@ -47,38 +47,40 @@ function setLang(newLang) {
   document.getElementById('btn-en').classList.toggle('active', lang === 'en');
   document.documentElement.lang = lang;
 
-  const copyBtn = document.getElementById('btn-copy');
-  if (copyBtn.textContent !== t.copied) copyBtn.textContent = t.copy;
+  document.getElementById('btn-copy').title = t.copy;
 }
 
 function setState(state, message = '') {
   const resultEl  = document.getElementById('result');
+  const textEl    = document.getElementById('result-text');
   const allBtns   = document.querySelectorAll('.buttons button');
   const copyBtn   = document.getElementById('btn-copy');
 
   if (state === 'loading') {
     allBtns.forEach(b => { b.disabled = true; });
-    resultEl.className   = 'result visible';
-    resultEl.innerHTML   = `<span class="spinner"></span>${i18n[lang].loading}`;
+    copyBtn.disabled  = true;
+    resultEl.className = 'result visible';
+    textEl.innerHTML  = `<span class="spinner"></span>${i18n[lang].loading}`;
 
   } else if (state === 'success') {
     allBtns.forEach(b => { b.disabled = false; });
-    copyBtn.disabled     = false;
-    resultEl.className   = 'result visible';
-    resultEl.textContent = message;
-    resultText           = message;
+    copyBtn.disabled  = false;
+    resultEl.className = 'result visible';
+    textEl.textContent = message;
+    resultText         = message;
 
   } else if (state === 'error') {
     allBtns.forEach(b => { b.disabled = false; });
-    copyBtn.disabled     = true;
-    resultEl.className   = 'result visible error';
-    resultEl.textContent = message;
+    copyBtn.disabled  = true;
+    resultEl.className = 'result visible error';
+    textEl.textContent = message;
 
   } else { // idle
     allBtns.forEach(b => { b.disabled = false; });
-    copyBtn.disabled     = true;
-    resultEl.className   = 'result';
-    resultText           = '';
+    copyBtn.disabled  = true;
+    resultEl.className = 'result';
+    textEl.textContent = '';
+    resultText         = '';
   }
 }
 
@@ -152,8 +154,12 @@ function copyResult() {
 
   navigator.clipboard.writeText(resultText).then(() => {
     const copyBtn = document.getElementById('btn-copy');
-    copyBtn.textContent = i18n[lang].copied;
-    setTimeout(() => { copyBtn.textContent = i18n[lang].copy; }, 1500);
+    copyBtn.textContent = '✓';
+    copyBtn.title       = i18n[lang].copied;
+    setTimeout(() => {
+      copyBtn.textContent = '📋';
+      copyBtn.title       = i18n[lang].copy;
+    }, 1500);
   });
 }
 

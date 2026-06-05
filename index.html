@@ -109,6 +109,8 @@
     .buttons button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .result {
+      display: block;
+      position: relative;
       margin-top: 20px;
       padding: 16px;
       border-radius: 10px;
@@ -116,11 +118,51 @@
       font-size: 0.95rem;
       line-height: 1.6;
       color: #1d1d1f;
-      display: none;
+      min-height: 24px;
     }
 
-    .result.visible { display: block; }
+    .result:not(.visible) {
+      margin-top: 0;
+      padding: 4px 8px;
+      background: transparent;
+      border-radius: 0;
+    }
+
+    .result.visible {
+      margin-top: 20px;
+      padding: 16px;
+      background: #f2f2f7;
+    }
+
     .result.error { background: #fff2f2; color: #c0001a; }
+
+    .result .btn-copy-icon {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      color: #6e6e73;
+      transition: color 0.15s;
+      opacity: 0.7;
+    }
+
+    .result .btn-copy-icon:hover {
+      color: #1d1d1f;
+      opacity: 1;
+    }
+
+    .result.error .btn-copy-icon { display: none; }
+    .result:not(.visible) .btn-copy-icon { display: none; }
+
+    #result-text {
+      display: block;
+      padding-right: 40px;
+      word-wrap: break-word;
+    }
 
     .spinner {
       display: inline-block;
@@ -151,10 +193,12 @@
     <textarea id="input" placeholder="Collez votre texte ici..."></textarea>
     <div class="buttons">
       <button class="btn-primary"   id="btn-summarize"  onclick="summarize()">Résumer</button>
-      <button class="btn-secondary" id="btn-copy"       onclick="copyResult()" disabled>Copier</button>
       <button class="btn-secondary" id="btn-translate"  onclick="translateText()">→ EN</button>
     </div>
-    <div id="result" class="result"></div>
+    <div id="result" class="result">
+      <span id="result-text"></span>
+      <button class="btn-copy-icon" id="btn-copy" onclick="copyResult()" disabled title="Copier">📋</button>
+    </div>
   </div>
 
   <script src="config.js"></script>
